@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Lyrics Translator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 320px;
+      background: #121212;
+      color: #fff;
+      font-family: "CircularSp", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      padding: 0 0 8px;
+    }
+
+    .header {
+      background: #1db954;
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #000;
+      line-height: 1.2;
+    }
+
+    .header-subtitle {
+      font-size: 11px;
+      color: rgba(0,0,0,0.6);
+      margin-top: 2px;
+    }
+
+    .section {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b3b3b3;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      background: #282828;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 9px 40px 9px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: #1db954;
+    }
+
+    input::placeholder {
+      color: #535353;
+    }
+
+    .toggle-visibility {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #b3b3b3;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 2px;
+      line-height: 1;
+    }
+
+    .toggle-visibility:hover {
+      color: #fff;
+    }
+
+    select {
+      width: 100%;
+      background: #282828;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b3b3b3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      transition: border-color 0.2s;
+    }
+
+    select:focus {
+      border-color: #1db954;
+    }
+
+    select option {
+      background: #282828;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-info {
+      flex: 1;
+    }
+
+    .toggle-info-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .toggle-info-desc {
+      font-size: 11px;
+      color: #b3b3b3;
+      line-height: 1.4;
+    }
+
+    .switch {
+      position: relative;
+      width: 42px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #535353;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      left: 3px;
+      top: 3px;
+      transition: transform 0.2s;
+    }
+
+    .switch input:checked + .slider {
+      background: #1db954;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .save-btn {
+      width: 100%;
+      background: #1db954;
+      color: #000;
+      border: none;
+      border-radius: 20px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+
+    .save-btn:hover {
+      background: #1ed760;
+    }
+
+    .save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      margin-top: 10px;
+      min-height: 20px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #535353;
+      flex-shrink: 0;
+      transition: background 0.3s;
+    }
+
+    .status-dot.saved {
+      background: #1db954;
+    }
+
+    .status-dot.error {
+      background: #f15e6c;
+    }
+
+    .status-text {
+      color: #b3b3b3;
+      transition: color 0.3s;
+    }
+
+    .status-text.saved {
+      color: #1db954;
+    }
+
+    .status-text.error {
+      color: #f15e6c;
+    }
+
+    .privacy-note {
+      font-size: 11px;
+      color: #535353;
+      text-align: center;
+      padding: 8px 20px 4px;
+      line-height: 1.5;
+    }
+
+    .privacy-note span {
+      color: #1db954;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-icon">🎵</div>
+    <div>
+      <div class="header-title">Lyrics Translator</div>
+      <div class="header-subtitle">Powered by Claude AI</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Anthropic API Key</div>
+    <div class="input-wrapper">
+      <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off" />
+      <button class="toggle-visibility" id="toggleVisibility" title="Show/hide key">👁</button>
+    </div>
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">No key saved</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Target Language</div>
+    <select id="targetLanguage">
+      <option value="English">English</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Punjabi">Punjabi</option>
+      <option value="Urdu">Urdu</option>
+      <option value="Spanish">Spanish</option>
+      <option value="French">French</option>
+      <option value="Arabic">Arabic</option>
+      <option value="Bengali">Bengali</option>
+      <option value="Tamil">Tamil</option>
+      <option value="Telugu">Telugu</option>
+      <option value="Marathi">Marathi</option>
+      <option value="Gujarati">Gujarati</option>
+      <option value="Kannada">Kannada</option>
+      <option value="German">German</option>
+      <option value="Japanese">Japanese</option>
+      <option value="Korean">Korean</option>
+      <option value="Portuguese">Portuguese</option>
+      <option value="Italian">Italian</option>
+      <option value="Russian">Russian</option>
+      <option value="Turkish">Turkish</option>
+      <option value="Dutch">Dutch</option>
+      <option value="Polish">Polish</option>
+      <option value="Swedish">Swedish</option>
+      <option value="Indonesian">Indonesian</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-info-title">Auto-translate</div>
+        <div class="toggle-info-desc">Automatically translate lyrics on every new song</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoTranslate" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="section">
+    <button class="save-btn" id="saveBtn">Save Settings</button>
+  </div>
+
+  <p class="privacy-note">🔒 Your API key is stored <span>locally on your device only</span> and never sent to our servers.</p>
+
+  <script src="popup.js"></script>
+</body>
+</html>

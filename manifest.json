@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Spotify Lyrics Translator",
+  "version": "1.0.0",
+  "description": "Translates Spotify lyrics into any language in real time using Claude AI",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://open.spotify.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://open.spotify.com/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  }
+}
